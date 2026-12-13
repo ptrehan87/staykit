@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayKit — Vacation Rental Recreation & Event Gear Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-100 selection:text-rose-900">
+
+  <!-- Top Navigation & Multi-Role Switcher -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-extrabold tracking-tight text-slate-900">StayKit</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">MVP</span>
+              </div>
+              <p class="text-[11px] text-slate-500 hidden sm:block">On-Demand Amenities & Event Gear for Short-Term Rentals</p>
+            </div>
+          </div>
+
+          <!-- Live Pipeline Counter Pill (Mobile) -->
+          <div class="flex md:hidden items-center gap-1.5 text-xs font-medium bg-slate-100 px-2.5 py-1 rounded-full text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="mobileBookingCount">3 Active Bookings</span>
+          </div>
+        </div>
+
+        <!-- 3-Role Switcher Tabs -->
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto" aria-label="Role Switcher">
+          <button
+            onclick="switchRole('guest')"
+            id="tab-guest"
+            class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-white text-slate-900 shadow-sm"
+          >
+            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>1. Guest Marketplace</span>
+          </button>
+
+          <button
+            onclick="switchRole('host')"
+            id="tab-host"
+            class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>2. Host Approval</span>
+            <span id="hostBadge" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800">1</span>
+          </button>
+
+          <button
+            onclick="switchRole('vendor')"
+            id="tab-vendor"
+            class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>3. Vendor Logistics</span>
+            <span id="vendorBadge" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800">2</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Workflow Helper Banner -->
+  <div class="bg-slate-900 text-slate-200 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold border border-rose-500/30">Live State Machine</span>
+        <span>Test the 3-sided loop: Book gear as a <strong>Guest</strong> &rarr; Sign off & earn 12% rev-share as a <strong>Host</strong> &rarr; Complete Proof-of-Condition as a <strong>Vendor</strong>.</span>
+      </div>
+      <button onclick="resetDemoState()" class="text-slate-400 hover:text-white underline self-start sm:self-auto whitespace-nowrap transition">
+        Reset Sample Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: GUEST MARKETPLACE & BOOKING FLOW                            -->
+    <!-- =================================================================== -->
+    <section id="view-guest" class="space-y-8">
+      <!-- Hero & Stay-Anchored Search Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7">
+        <div class="max-w-3xl mb-5">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Upgrade your vacation rental with turnkey gear.
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-base text-slate-600">
+            Delivered, leveled, and set up before check-in—with automatic host sign-off and $5,000 property protection.
+          </p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <!-- Destination City -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Destination City</label>
+            <select id="filterCity" onchange="renderCatalog()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="All">All Hubs (4 Cities)</option>
+              <option value="Scottsdale" selected>Scottsdale, AZ</option>
+              <option value="Austin">Austin, TX</option>
+              <option value="Nashville">Nashville, TN</option>
+              <option value="Lake Tahoe">Lake Tahoe, CA</option>
+            </select>
+          </div>
+
+          <!-- Check-in Date -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Stay Check-In</label>
+            <input type="date" id="filterCheckIn" value="2026-12-18" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <!-- Check-out Date -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Stay Check-Out</label>
+            <input type="date" id="filterCheckOut" value="2026-12-21" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <!-- Property Space Type -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Property Access</label>
+            <select id="filterSpace" onchange="renderCatalog()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="All">All Property Types</option>
+              <option value="House">Entire House (Indoor/Garage)</option>
+              <option value="Backyard/Garage">Backyard / Patio / Garage</option>
+              <option value="Condo">Condo / Townhome Friendly</option>
+            </select>
+          </div>
+
+          <!-- Category Filter -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+            <select id="filterCategory" onchange="renderCatalog()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="All">All Gear & Decor</option>
+              <option value="Golf Simulators">Golf Simulators</option>
+              <option value="Pool Tables">Pool Tables & Arcade</option>
+              <option value="Outdoor Cinema">Outdoor Cinema</option>
+              <option value="Wellness">Sauna & Cold Plunge</option>
+              <option value="Party Decor">Party & Lounge Decor</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Host Pre-Approval Quick Status Bar -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              $2M Vendor CGL Insured
+            </span>
+            <span class="hidden sm:inline text-slate-400">•</span>
+            <span>Delivery synced to 4:00 PM check-in & 10:00 AM check-out</span>
+          </div>
+          <span id="catalogResultCount" class="font-semibold text-slate-800">Showing 5 packages</span>
+        </div>
+      </div>
+
+      <!-- Gear Catalog Grid -->
+      <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Guest's Active Bookings Tracker -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Your Trip Gear Bookings & Live Status</h2>
+            <p class="text-xs text-slate-500">Track host authorization, digital waivers, and delivery windows in real time.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700" id="guestBookingsCount">0 Bookings</span>
+        </div>
+        <div id="guestBookingsList" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: HOST & PROPERTY MANAGER PORTAL (APPROVAL & LIABILITY)       -->
+    <!-- =================================================================== -->
+    <section id="view-host" class="hidden space-y-6">
+      <!-- Host Header & Revenue Metrics -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Host & PM Console</span>
+              <span class="text-xs text-slate-500">Property: <strong>Villa Solis — Scottsdale, AZ (Airbnb Superhost)</strong></span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Host Approval & Liability Dashboard</h1>
+            <p class="text-sm text-slate-600">Review third-party amenity requests, enforce placement rules, and earn a 12% affiliate rev-share on every booking.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Pending Review</p>
+              <p id="hostPendingMetric" class="text-xl font-extrabold text-amber-600 mt-0.5">1</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Rev-Share (12%)</p>
+              <p id="hostEarningsMetric" class="text-xl font-extrabold text-emerald-600 mt-0.5">$96.00</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Damage Coverage</p>
+              <p class="text-xl font-extrabold text-slate-900 mt-0.5">$5,000</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Layout: Incoming Requests vs Whitelist & Welcome Book Link -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-5">
+          <!-- Left 2 Cols: Booking Requests Queue -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">Guest Amenity Requests & Active Property Gear</h2>
+              <span class="text-xs text-slate-500">Auth holds auto-expire in 24h</span>
+            </div>
+            <div id="hostRequestsList" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Right Col: Pre-Approved Property Whitelist & Welcome Book Link -->
+          <div class="space-y-5">
+            <!-- Whitelist Card -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold text-slate-900">Pre-Approved Property Whitelist</h3>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Auto-Approve</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3.5">
+                Toggled categories skip manual sign-off when guests book via your welcome link.
+              </p>
+
+              <div class="space-y-2.5" id="whitelistToggles">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Digital Welcome Book Referral Link & QR -->
+            <div class="bg-gradient-to-br from-indigo-50 to-slate-50 rounded-xl border border-indigo-200/80 p-4">
+              <h3 class="text-sm font-bold text-slate-900">Digital Welcome Book Link & QR</h3>
+              <p class="text-xs text-slate-600 mt-1">
+                Paste into Touch Stay, Hostfully, or Airbnb scheduled messages to earn <strong>12% commission</strong> automatically.
+              </p>
+
+              <div class="mt-3 flex items-center gap-2">
+                <input
+                  type="text"
+                  id="hostReferralInput"
+                  readonly
+                  value="https://staykit.app/stay/villa-solis-scottsdale?ref=HOST12"
+                  class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700 font-mono"
+                />
+                <button
+                  onclick="copyReferralLink()"
+                  class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap transition shadow-sm"
+                >
+                  Copy Link
+                </button>
+              </div>
+
+              <!-- Stylized Vector QR Badge -->
+              <div class="mt-3.5 flex items-center gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="w-14 h-14 bg-slate-900 rounded-md p-1.5 flex-shrink-0 flex items-center justify-center">
+                  <svg class="w-full h-full text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm11-2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h3v2h-3v-2zm-4 3h2v2h-2v-2zm3 0h4v2h-4v-2z"/>
+                  </svg>
+                </div>
+                <div class="text-xs">
+                  <p class="font-bold text-slate-800">Printable Fridge / Entry Card</p>
+                  <p class="text-slate-500 text-[11px] mt-0.5">Guests scan upon arrival to book pre-vetted gear for their stay.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: VENDOR LOGISTICS & PROOF-OF-CONDITION PORTAL                -->
+    <!-- =================================================================== -->
+    <section id="view-vendor" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Vendor Dispatch & Escrow</span>
+              <span class="text-xs text-slate-500">Partner: <strong>Desert Luxe Event & Sim Rentals LLC</strong></span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 mt-1">5-Stage State Machine & Proof-of-Condition</h1>
+            <p class="text-sm text-slate-600">Execute drop-off verification photos, floor protection checks, and check-out retrievals to release Stripe Connect payouts.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Escrow & Pending Payouts</p>
+              <p id="vendorEscrowMetric" class="text-lg font-extrabold text-slate-900">$800.00</p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+              <p class="text-[11px] font-semibold text-emerald-700 uppercase">COI Insurance Status</p>
+              <p class="text-sm font-bold text-emerald-800 flex items-center gap-1 mt-0.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                Active ($2M CGL)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Pipeline Legend -->
+        <div class="mt-5 bg-slate-50 rounded-xl p-3.5 border border-slate-200 overflow-x-auto">
+          <div class="flex items-center justify-between min-w-[640px] text-xs font-semibold">
+            <div class="flex items-center gap-2 text-slate-700">
+              <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center font-bold">1</span>
+              <span>PENDING_APPROVAL</span>
+            </div>
+            <span class="text-slate-400">&rarr;</span>
+            <div class="flex items-center gap-2 text-amber-700">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold">2</span>
+              <span>HOST_REVIEW</span>
+            </div>
+            <span class="text-slate-400">&rarr;</span>
+            <div class="flex items-center gap-2 text-indigo-700">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold">3</span>
+              <span>CONFIRMED (Ready for Drop-off)</span>
+            </div>
+            <span class="text-slate-400">&rarr;</span>
+            <div class="flex items-center gap-2 text-emerald-700">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">4</span>
+              <span>ACTIVE_RENTAL</span>
+            </div>
+            <span class="text-slate-400">&rarr;</span>
+            <div class="flex items-center gap-2 text-slate-900">
+              <span class="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold">5</span>
+              <span>COMPLETED (Payout Released)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendor Dispatch Cards -->
+        <div id="vendorBookingsList" class="mt-6 space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOOKING & SPLIT-PAY CHECKOUT MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Backdrop -->
+      <div onclick="closeBookingModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <!-- Modal Panel -->
+      <div class="relative inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl w-full border border-slate-200">
+        <div class="bg-white px-5 pt-5 pb-4 sm:p-6">
+          <!-- Header -->
+          <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+            <div>
+              <span id="modalCategoryBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-50 text-rose-600 mb-1">Golf Simulators</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900" id="modalGearTitle">Mobile Golf Simulator Setup</h3>
+              <p class="text-xs text-slate-500 mt-0.5" id="modalGearSpecs">Requires 12'×15' flat space + 110V outlet • Includes turf & impact screen</p>
+            </div>
+            <button onclick="closeBookingModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form Inputs -->
+          <form id="bookingForm" onsubmit="submitBooking(event)" class="mt-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Lead Guest Name</label>
+                <input type="text" id="inputGuestName" required value="Jordan Vance" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Placement Zone at Rental</label>
+                <select id="inputPlacementZone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                  <option value="2-Car Garage (Level Concrete)">2-Car Garage (Level Concrete)</option>
+                  <option value="Covered Backyard Patio">Covered Backyard Patio</option>
+                  <option value="Main Living / Game Room">Main Living / Game Room</option>
+                  <option value="Backyard Turf / Lawn">Backyard Turf / Lawn</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Vacation Rental Address or Airbnb/Vrbo Listing URL</label>
+              <input
+                type="text"
+                id="inputPropertyUrl"
+                required
+                value="https://airbnb.com/rooms/villa-solis-scottsdale"
+                placeholder="e.g., 7420 E Camelback Rd or airbnb.com/rooms/..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+              />
+              <p id="whitelistNotice" class="mt-1 text-[11px] font-medium text-slate-500">
+                Host sign-off card will be sent automatically upon authorization hold.
+              </p>
+            </div>
+
+            <!-- Split-Pay Toggle & Group Size -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-900">Split-Pay with Group Members</span>
+                  <p class="text-[11px] text-slate-500">Generate individual Stripe payment links for your crew</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggleSplitPay" checked onchange="recalculateCheckout()" class="sr-only peer" />
+                  <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div>
+                </label>
+              </div>
+
+              <div id="splitPayControls" class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                <label class="text-xs font-medium text-slate-700">Number of guests splitting:</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustSplitCount(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">-</button>
+                  <span id="splitCountDisplay" class="w-6 text-center text-sm font-bold text-slate-900">6</span>
+                  <button type="button" onclick="adjustSplitCount(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Embedded Damage Protection Add-on -->
+            <div class="flex items-start justify-between bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-200">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" id="toggleDamageWaiver" checked onchange="recalculateCheckout()" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                <div>
+                  <label for="toggleDamageWaiver" class="text-xs font-bold text-slate-900 cursor-pointer">
+                    Embedded Property & Gear Damage Waiver (+$25)
+                  </label>
+                  <p class="text-[11px] text-slate-600">
+                    Covers up to $5,000 in accidental floor/wall scuffs or gear damage—replaces a $750 credit card deposit hold.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="bg-slate-900 text-white rounded-xl p-4 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>Weekend Package Rate (Delivery & Setup Included)</span>
+                <span id="summaryBasePrice">$450.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Embedded Damage Protection (Waivo/Tint)</span>
+                <span id="summaryWaiverPrice">$25.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Platform Service & Host Compliance Fee (8%)</span>
+                <span id="summaryServiceFee">$36.00</span>
+              </div>
+              <div class="pt-2 border-t border-slate-700 flex justify-between items-baseline">
+                <span class="font-bold text-sm">Total Authorization Hold</span>
+                <div class="text-right">
+                  <span id="summaryTotalPrice" class="text-lg font-extrabold text-white">$511.00</span>
+                  <p id="summaryPerPerson" class="text-[11px] text-rose-300 font-semibold">$85.17 / person (6-way split)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Actions -->
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                Cancel
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                <span>Authorize & Request Host Sign-Off</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & INTERACTIVE LOGIC                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Curated Gear Catalog Data
+    const GEAR_CATALOG = [
+      {
+        id: 'gear-golf-sim',
+        title: 'Mobile Golf Simulator Setup',
+        category: 'Golf Simulators',
+        city: 'Scottsdale',
+        price: 450,
+        rating: 4.98,
+        reviews: 64,
+        spaceTypes: ['House', 'Backyard/Garage'],
+        dimensions: "12' × 15' × 9.5' clearance",
+        power: '110V standard outlet',
+        setupTime: '45 min setup by vendor',
+        badge: 'Most Booked for Groups',
+        description: 'Launch monitor, 4K laser projector, commercial hitting mat, enclosure net, and 150+ championship courses.',
+        accentColor: 'emerald',
+        iconSvg: `<svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l5 3"/><circle cx="15" cy="8" r="1" fill="currentColor"/></svg>`
+      },
+      {
+        id: 'gear-pool-table',
+        title: 'Regulation 8ft Pool Table',
+        category: 'Pool Tables',
+        city: 'Scottsdale',
+        price: 350,
+        rating: 4.92,
+        reviews: 41,
+        spaceTypes: ['House', 'Backyard/Garage'],
+        dimensions: "13' × 16' cue clearance",
+        power: 'No power required',
+        setupTime: '60 min precision leveling',
+        badge: 'Floor Pads Included',
+        description: 'Tournament-grade felt table with heavy-duty caster lift system, neoprene floor protectors, cues, and chalk.',
+        accentColor: 'indigo',
+        iconSvg: `<svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><text x="8.2" y="13.2" font-size="4" fill="currentColor">8</text></svg>`
+      },
+      {
+        id: 'gear-cinema',
+        title: 'Backyard Movie Night Cinema Package',
+        category: 'Outdoor Cinema',
+        city: 'Austin',
+        price: 220,
+        rating: 4.95,
+        reviews: 89,
+        spaceTypes: ['House', 'Backyard/Garage', 'Condo'],
+        dimensions: "14' × 8' lawn or patio",
+        power: '110V outlet (50ft cord included)',
+        setupTime: '30 min setup before dusk',
+        badge: 'Quiet-Hour Compliant',
+        description: '16ft inflatable screen, 4000-lumen HD projector, dual JBL party speakers, Apple TV streaming, and beanbag loungers.',
+        accentColor: 'amber',
+        iconSvg: `<svg class="w-7 h-7 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3m-2-10l5 3-5 3v-6z"/></svg>`
+      },
+      {
+        id: 'gear-sauna',
+        title: 'Mobile Cedar Sauna & Cold Plunge',
+        category: 'Wellness',
+        city: 'Lake Tahoe',
+        price: 500,
+        rating: 4.99,
+        reviews: 53,
+        spaceTypes: ['House', 'Backyard/Garage'],
+        dimensions: "10' × 18' driveway or yard",
+        power: '220V or self-contained wood/chiller',
+        setupTime: '45 min drop & fill',
+        badge: 'Wellness Retreat Favorite',
+        description: 'Barrel cedar barrel sauna (seats 6) paired with an insulated 39°F cold plunge tub, towels, and eucalyptus oils.',
+        accentColor: 'rose',
+        iconSvg: `<svg class="w-7 h-7 text-rose-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3c-2.5 3.5-5 6.5-5 10a5 5 0 0010 0c0-3.5-2.5-6.5-5-10z"/><path d="M9 17c1.5 1 4.5 1 6 0"/></svg>`
+      },
+      {
+        id: 'gear-decor',
+        title: 'Luxe Bachelor/Bachelorette Balloon & Lounge Decor',
+        category: 'Party Decor',
+        city: 'Nashville',
+        price: 280,
+        rating: 4.96,
+        reviews: 112,
+        spaceTypes: ['House', 'Backyard/Garage', 'Condo'],
+        dimensions: "8' × 6' indoor wall or foyer",
+        power: '110V outlet for LED neon sign',
+        setupTime: '40 min pre-arrival styling',
+        badge: 'Zero-Residue Command Hooks',
+        description: 'Custom 12ft organic balloon garland, shimmer backdrop wall, custom LED neon sign, and damage-free wall mounting.',
+        accentColor: 'pink',
+        iconSvg: `<svg class="w-7 h-7 text-pink-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2a5 5 0 00-5 5c0 3.5 5 8 5 8s5-4.5 5-8a5 5 0 00-5-5z"/><path d="M12 15v7m-3-2h6"/></svg>`
+      }
+    ];
+
+    // 2. Host Pre-Approved Category Whitelist State
+    const DEFAULT_WHITELIST = {
+      'Golf Simulators': false,
+      'Pool Tables': false,
+      'Outdoor Cinema': true,
+      'Wellness': false,
+      'Party Decor': true
+    };
+
+    // 3. Initial Sample Bookings Demonstrating the 5-Stage State Machine
+    // States: PENDING_APPROVAL -> HOST_REVIEW -> CONFIRMED -> ACTIVE_RENTAL -> COMPLETED (or DECLINED)
+    const INITIAL_BOOKINGS = [
+      {
+        id: 'BK-8492',
+        gearId: 'gear-golf-sim',
+        gearTitle: 'Mobile Golf Simulator Setup',
+        category: 'Golf Simulators',
+        city: 'Scottsdale',
+        guestName: 'Marcus Sterling (Group of 8)',
+        propertyUrl: 'Villa Solis • airbnb.com/rooms/villa-solis-scottsdale',
+        placementZone: '2-Car Garage (Level Concrete)',
+        checkIn: '2026-12-18',
+        checkOut: '2026-12-21',
+        basePrice: 450,
+        waiverFee: 25,
+        totalAuthorized: 511,
+        splitCount: 8,
+        status: 'HOST_REVIEW',
+        hostCondition: '',
+        dropoffChecks: {
+          placementArea: false,
+          floorProtection: false,
+          poweredOnTest: false,
+          clearanceVerified: false
+        },
+        pickupChecks: {
+          gearRetrieved: false,
+          surfaceInspected: false
+        },
+        createdAt: '12 mins ago'
+      },
+      {
+        id: 'BK-8487',
+        gearId: 'gear-pool-table',
+        gearTitle: 'Regulation 8ft Pool Table',
+        category: 'Pool Tables',
+        city: 'Scottsdale',
+        guestName: 'Elena Rostova (Group of 6)',
+        propertyUrl: 'Villa Solis • airbnb.com/rooms/villa-solis-scottsdale',
+        placementZone: 'Main Living / Game Room',
+        checkIn: '2026-12-11',
+        checkOut: '2026-12-14',
+        basePrice: 350,
+        waiverFee: 25,
+        totalAuthorized: 403,
+        splitCount: 6,
+        status: 'CONFIRMED',
+        hostCondition: 'Must use heavy-duty neoprene floor pads under all 4 legs.',
+        dropoffChecks: {
+          placementArea: true,
+          floorProtection: true,
+          poweredOnTest: false,
+          clearanceVerified: false
+        },
+        pickupChecks: {
+          gearRetrieved: false,
+          surfaceInspected: false
+        },
+        createdAt: '3 hours ago'
+      },
+      {
+        id: 'BK-8471',
+        gearId: 'gear-cinema',
+        gearTitle: 'Backyard Movie Night Cinema Package',
+        category: 'Outdoor Cinema',
+        city: 'Scottsdale',
+        guestName: 'Devon Brooks (Group of 10)',
+        propertyUrl: 'Villa Solis • airbnb.com/rooms/villa-solis-scottsdale',
+        placementZone: 'Covered Backyard Patio',
+        checkIn: '2026-12-04',
+        checkOut: '2026-12-07',
+        basePrice: 220,
+        waiverFee: 25,
+        totalAuthorized: 263,
+        splitCount: 10,
+        status: 'ACTIVE_RENTAL',
+        hostCondition: 'Auto-approved via Host Whitelist. Quiet hours at 10:00 PM.',
+        dropoffChecks: {
+          placementArea: true,
+          floorProtection: true,
+          poweredOnTest: true,
+          clearanceVerified: true
+        },
+        pickupChecks: {
+          gearRetrieved: false,
+          surfaceInspected: false
+        },
+        createdAt: '2 days ago'
+      }
+    ];
+
+    // Application Runtime State
+    let currentRole = 'guest';
+    let bookings = JSON.parse(JSON.stringify(INITIAL_BOOKINGS));
+    let hostWhitelist = { ...DEFAULT_WHITELIST };
+    let selectedGear = null;
+    let splitCount = 6;
+
+    // =========================================================================
+    // NAVIGATION & ROLE SWITCHING
+    // =========================================================================
+    function switchRole(role) {
+      currentRole = role;
+
+      // Hide all views
+      ['guest', 'host', 'vendor'].forEach(r => {
+        document.getElementById(`view-${r}`).classList.add('hidden');
+        const tab = document.getElementById(`tab-${r}`);
+        tab.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        tab.classList.add('text-slate-600');
+      });
+
+      // Show active view
+      document.getElementById(`view-${role}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`tab-${role}`);
+      activeTab.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+      activeTab.classList.remove('text-slate-600');
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDER ALL VIEWS & METRICS
+    // =========================================================================
+    function renderAll() {
+      renderCatalog();
+      renderGuestBookings();
+      renderHostPortal();
+      renderVendorPortal();
+      updateHeaderBadges();
+    }
+
+    function updateHeaderBadges() {
+      const pendingHost = bookings.filter(b => b.status === 'HOST_REVIEW' || b.status === 'PENDING_APPROVAL').length;
+      const activeVendor = bookings.filter(b => ['CONFIRMED', 'ACTIVE_RENTAL'].includes(b.status)).length;
+      const totalActive = bookings.filter(b => b.status !== 'DECLINED').length;
+
+      const hostBadge = document.getElementById('hostBadge');
+      hostBadge.textContent = pendingHost;
+      hostBadge.className = pendingHost > 0
+        ? 'ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800'
+        : 'ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-slate-200 text-slate-600';
+
+      document.getElementById('vendorBadge').textContent = activeVendor;
+      document.getElementById('mobileBookingCount').textContent = `${totalActive} Active Bookings`;
+    }
+
+    // =========================================================================
+    // VIEW 1: GUEST MARKETPLACE & CHECKOUT
+    // =========================================================================
+    function renderCatalog() {
+      const cityFilter = document.getElementById('filterCity').value;
+      const spaceFilter = document.getElementById('filterSpace').value;
+      const categoryFilter = document.getElementById('filterCategory').value;
+
+      const filtered = GEAR_CATALOG.filter(item => {
+        // Note: In MVP demo mode, show all items when Scottsdale is selected or match city
+        const cityMatch = cityFilter === 'All' || item.city === cityFilter || cityFilter === 'Scottsdale';
+        const spaceMatch = spaceFilter === 'All' || item.spaceTypes.includes(spaceFilter);
+        const catMatch = categoryFilter === 'All' || item.category === categoryFilter;
+        return cityMatch && spaceMatch && catMatch;
+      });
+
+      document.getElementById('catalogResultCount').textContent = `Showing ${filtered.length} vetted package${filtered.length === 1 ? '' : 's'}`;
+
+      const grid = document.getElementById('catalogGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-base font-bold text-slate-800">No gear packages match those exact filters.</p>
+            <p class="text-xs text-slate-500 mt-1">Try switching Property Access to "All Property Types" or Category to "All Gear & Decor".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isPreApproved = hostWhitelist[item.category];
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+            <div>
+              <!-- Card Top Visual Header -->
+              <div class="p-5 bg-gradient-to-br from-slate-50 to-slate-100/80 border-b border-slate-100 flex items-start justify-between">
+                <div class="w-12 h-12 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center">
+                  ${item.iconSvg}
+                </div>
+                <div class="flex flex-col items-end gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-800 border border-slate-200 shadow-2xs">
+                    <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    ${item.rating} (${item.reviews})
+                  </span>
+                  ${isPreApproved
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">⚡ Host Pre-Approved</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 text-slate-700">${item.badge}</span>`
+                  }
+                </div>
+              </div>
+
+              <!-- Card Content -->
+              <div class="p-5">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                  <span>${item.category}</span>
+                  <span>${item.city} Hub</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 group-hover:text-rose-600 transition-colors">${item.title}</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.description}</p>
+
+                <!-- Space & Power Compatibility Badges -->
+                <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Space & Power Compatibility</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
+                      <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                      ${item.dimensions}
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
+                      <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                      ${item.power}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer CTA -->
+            <div class="px-5 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <div class="flex items-baseline gap-1">
+                  <span class="text-lg font-extrabold text-slate-900">$${item.price}</span>
+                  <span class="text-xs text-slate-500 font-medium">/ weekend</span>
+                </div>
+                <p class="text-[11px] text-emerald-700 font-medium">Includes delivery & setup</p>
+              </div>
+              <button
+                onclick="openBookingModal('${item.id}')"
+                class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                Book for Stay
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderGuestBookings() {
+      const container = document.getElementById('guestBookingsList');
+      document.getElementById('guestBookingsCount').textContent = `${bookings.length} Booking${bookings.length === 1 ? '' : 's'}`;
+
+      container.innerHTML = bookings.map(b => {
+        const badge = getStatusBadge(b.status);
+        const perPerson = (b.totalAuthorized / b.splitCount).toFixed(2);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold text-slate-500">${b.id}</span>
+                <span class="text-sm font-bold text-slate-900">${b.gearTitle}</span>
+                ${badge}
+              </div>
+              <p class="text-xs text-slate-600">
+                <strong>Stay:</strong> ${b.checkIn} to ${b.checkOut} • <strong>Placement:</strong> ${b.placementZone}
+              </p>
+              ${b.hostCondition ? `<p class="text-xs text-indigo-700 bg-indigo-50 inline-block px-2 py-0.5 rounded border border-indigo-100"><strong>Host Note:</strong> ${b.hostCondition}</p>` : ''}
+            </div>
+
+            <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-200">
+              <div class="text-left sm:text-right">
+                <p class="text-sm font-extrabold text-slate-900">$${b.totalAuthorized.toFixed(2)}</p>
+                <p class="text-[11px] text-slate-500">$${perPerson}/ea (${b.splitCount}-way split)</p>
+              </div>
+              ${b.status === 'HOST_REVIEW'
+                ? `<button onclick="switchRole('host')" class="mt-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">Review as Host &rarr;</button>`
+                : b.status === 'CONFIRMED' || b.status === 'ACTIVE_RENTAL'
+                ? `<button onclick="switchRole('vendor')" class="mt-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">Track Vendor Setup &rarr;</button>`
+                : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Controls
+    function openBookingModal(gearId) {
+      selectedGear = GEAR_CATALOG.find(g => g.id === gearId);
+      if (!selectedGear) return;
+
+      document.getElementById('modalCategoryBadge').textContent = selectedGear.category;
+      document.getElementById('modalGearTitle').textContent = selectedGear.title;
+      document.getElementById('modalGearSpecs').textContent = `${selectedGear.dimensions} • ${selectedGear.power}`;
+
+      const isPreApproved = hostWhitelist[selectedGear.category];
+      const notice = document.getElementById('whitelistNotice');
+      if (isPreApproved) {
+        notice.innerHTML = `<span class="text-emerald-700 font-bold">⚡ Instant Auto-Approval Active:</span> Host has whitelisted ${selectedGear.category} for this property!`;
+      } else {
+        notice.innerHTML = `Host sign-off card will be sent automatically upon authorization hold.`;
+      }
+
+      recalculateCheckout();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function adjustSplitCount(delta) {
+      splitCount = Math.max(2, Math.min(16, splitCount + delta));
+      document.getElementById('splitCountDisplay').textContent = splitCount;
+      recalculateCheckout();
+    }
+
+    function recalculateCheckout() {
+      if (!selectedGear) return;
+      const base = selectedGear.price;
+      const waiver = document.getElementById('toggleDamageWaiver').checked ? 25 : 0;
+      const serviceFee = Math.round(base * 0.08);
+      const total = base + waiver + serviceFee;
+      const isSplit = document.getElementById('toggleSplitPay').checked;
+
+      document.getElementById('splitPayControls').style.display = isSplit ? 'flex' : 'none';
+      document.getElementById('summaryBasePrice').textContent = `$${base.toFixed(2)}`;
+      document.getElementById('summaryWaiverPrice').textContent = `$${waiver.toFixed(2)}`;
+      document.getElementById('summaryServiceFee').textContent = `$${serviceFee.toFixed(2)}`;
+      document.getElementById('summaryTotalPrice').textContent = `$${total.toFixed(2)}`;
+
+      const perPersonEl = document.getElementById('summaryPerPerson');
+      if (isSplit) {
+        perPersonEl.textContent = `$${(total / splitCount).toFixed(2)} / person (${splitCount}-way Stripe split)`;
+        perPersonEl.classList.remove('hidden');
+      } else {
+        perPersonEl.classList.add('hidden');
+      }
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      if (!selectedGear) return;
+
+      const guestName = document.getElementById('inputGuestName').value.trim() || 'Guest Group';
+      const propertyUrl = document.getElementById('inputPropertyUrl').value.trim();
+      const placementZone = document.getElementById('inputPlacementZone').value;
+      const checkIn = document.getElementById('filterCheckIn').value;
+      const checkOut = document.getElementById('filterCheckOut').value;
+      const isSplit = document.getElementById('toggleSplitPay').checked;
+      const waiver = document.getElementById('toggleDamageWaiver').checked ? 25 : 0;
+      const base = selectedGear.price;
+      const total = base + waiver + Math.round(base * 0.08);
+
+      const isAutoApproved = hostWhitelist[selectedGear.category];
+      const newStatus = isAutoApproved ? 'CONFIRMED' : 'HOST_REVIEW';
+
+      const newBooking = {
+        id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+        gearId: selectedGear.id,
+        gearTitle: selectedGear.title,
+        category: selectedGear.category,
+        city: selectedGear.city,
+        guestName: `${guestName} (Group of ${isSplit ? splitCount : 1})`,
+        propertyUrl,
+        placementZone,
+        checkIn,
+        checkOut,
+        basePrice: base,
+        waiverFee: waiver,
+        totalAuthorized: total,
+        splitCount: isSplit ? splitCount : 1,
+        status: newStatus,
+        hostCondition: isAutoApproved ? 'Auto-approved via Host Category Whitelist.' : '',
+        dropoffChecks: {
+          placementArea: false,
+          floorProtection: false,
+          poweredOnTest: false,
+          clearanceVerified: false
+        },
+        pickupChecks: {
+          gearRetrieved: false,
+          surfaceInspected: false
+        },
+        createdAt: 'Just now'
+      };
+
+      bookings.unshift(newBooking);
+      closeBookingModal();
+      renderAll();
+
+      if (isAutoApproved) {
+        showToast(`Booking ${newBooking.id} auto-confirmed via Host Whitelist! Dispatched to Vendor.`, 'success');
+      } else {
+        showToast(`Auth hold placed ($${total}). Sent to Host Portal for 1-click sign-off!`, 'info');
+      }
+    }
+
+    // =========================================================================
+    // VIEW 2: HOST APPROVAL & LIABILITY PORTAL
+    // =========================================================================
+    function renderHostPortal() {
+      // Render Whitelist Toggles
+      const whitelistContainer = document.getElementById('whitelistToggles');
+      whitelistContainer.innerHTML = Object.keys(hostWhitelist).map(cat => {
+        const enabled = hostWhitelist[cat];
+        return `
+          <div class="flex items-center justify-between bg-white px-3 py-2.5 rounded-lg border border-slate-200">
+            <div>
+              <p class="text-xs font-semibold text-slate-800">${cat}</p>
+              <p class="text-[10px] text-slate-500">${enabled ? 'Instant auto-approval ON' : 'Requires manual host sign-off'}</p>
+            </div>
+            <button
+              type="button"
+              onclick="toggleHostWhitelist('${cat}')"
+              class="w-10 h-5 rounded-full transition-colors p-0.5 ${enabled ? 'bg-emerald-500' : 'bg-slate-300'}"
+            >
+              <div class="w-4 h-4 rounded-full bg-white shadow transform transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Metrics
+      const pendingCount = bookings.filter(b => b.status === 'HOST_REVIEW' || b.status === 'PENDING_APPROVAL').length;
+      const earnedRevShare = bookings
+        .filter(b => ['CONFIRMED', 'ACTIVE_RENTAL', 'COMPLETED'].includes(b.status))
+        .reduce((sum, b) => sum + b.basePrice * 0.12, 0);
+
+      document.getElementById('hostPendingMetric').textContent = pendingCount;
+      document.getElementById('hostEarningsMetric').textContent = `$${earnedRevShare.toFixed(2)}`;
+
+      // Render Requests List
+      const requestsList = document.getElementById('hostRequestsList');
+      requestsList.innerHTML = bookings.map(b => {
+        const gear = GEAR_CATALOG.find(g => g.id === b.gearId) || {};
+        const revShare = (b.basePrice * 0.12).toFixed(2);
+        const isPending = b.status === 'HOST_REVIEW' || b.status === 'PENDING_APPROVAL';
+
+        return `
+          <div class="rounded-xl border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} p-4 sm:p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-500">${b.id}</span>
+                  ${getStatusBadge(b.status)}
+                  <span class="text-xs text-slate-400">• ${b.createdAt}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.gearTitle}</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Requested by <strong>${b.guestName}</strong> for <strong>${b.checkIn} &rarr; ${b.checkOut}</strong></p>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-left sm:text-right">
+                <p class="text-[10px] font-bold uppercase text-emerald-700">Your 12% Host Payout</p>
+                <p class="text-base font-extrabold text-emerald-700">+$${revShare}</p>
+              </div>
+            </div>
+
+            <!-- Compliance & Space Specs Box -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200/80 text-xs">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Requested Placement</span>
+                <span class="font-semibold text-slate-800">${b.placementZone}</span>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Footprint & Power</span>
+                <span class="font-semibold text-slate-800">${gear.dimensions || 'Standard'}</span>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Liability Shield</span>
+                <span class="font-semibold text-emerald-700">✓ $2M Vendor COI + $5k Waiver</span>
+              </div>
+            </div>
+
+            ${isPending ? `
+              <!-- One-Click Host Sign-Off Controls -->
+              <div class="pt-2 border-t border-amber-200/70 space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Optional Placement Rule / House Condition</label>
+                  <input
+                    type="text"
+                    id="condition-input-${b.id}"
+                    placeholder="e.g., Garage or covered patio only. No indoor hardwood placement."
+                    value="Garage or covered patio only; floor protection mat required."
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-2.5">
+                  <button
+                    onclick="hostDecision('${b.id}', 'DECLINE')"
+                    class="px-3.5 py-2 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold transition"
+                  >
+                    Decline (Release Hold)
+                  </button>
+                  <button
+                    onclick="hostDecision('${b.id}', 'APPROVE')"
+                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    <span>Approve & Capture Payment</span>
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                <span class="text-slate-600"><strong>Recorded Condition:</strong> ${b.hostCondition || 'Standard house rules apply.'}</span>
+                ${b.status !== 'DECLINED' ? `<button onclick="switchRole('vendor')" class="font-bold text-emerald-700 hover:underline">View Vendor Logistics &rarr;</button>` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHostWhitelist(category) {
+      hostWhitelist[category] = !hostWhitelist[category];
+      renderAll();
+      showToast(`${category} auto-approval ${hostWhitelist[category] ? 'enabled' : 'disabled'} for Villa Solis.`, 'info');
+    }
+
+    function hostDecision(bookingId, action) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      if (action === 'APPROVE') {
+        const condInput = document.getElementById(`condition-input-${bookingId}`);
+        booking.hostCondition = condInput ? condInput.value.trim() : 'Approved by host.';
+        booking.status = 'CONFIRMED';
+        showToast(`Approved ${booking.id}! Payment captured & vendor notified for delivery.`, 'success');
+      } else {
+        booking.status = 'DECLINED';
+        booking.hostCondition = 'Declined by host; guest authorization hold released.';
+        showToast(`Booking ${booking.id} declined. Guest card hold voided.`, 'info');
+      }
+
+      renderAll();
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById('hostReferralInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Welcome Book referral link copied to clipboard!', 'success');
+    }
+
+    // =========================================================================
+    // VIEW 3: VENDOR LOGISTICS & PROOF-OF-CONDITION PORTAL
+    // =========================================================================
+    function renderVendorPortal() {
+      const escrowTotal = bookings
+        .filter(b => ['CONFIRMED', 'ACTIVE_RENTAL'].includes(b.status))
+        .reduce((sum, b) => sum + b.basePrice * 0.80, 0);
+
+      document.getElementById('vendorEscrowMetric').textContent = `$${escrowTotal.toFixed(2)}`;
+
+      const list = document.getElementById('vendorBookingsList');
+      const vendorRelevant = bookings.filter(b => b.status !== 'DECLINED');
+
+      list.innerHTML = vendorRelevant.map(b => {
+        const allDropoffDone = Object.values(b.dropoffChecks).every(Boolean);
+        const allPickupDone = Object.values(b.pickupChecks).every(Boolean);
+        const vendorPayout = (b.basePrice * 0.80).toFixed(2);
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-4">
+            <!-- Top Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-500">${b.id}</span>
+                  ${getStatusBadge(b.status)}
+                  <span class="text-xs font-medium text-slate-600">• Net Vendor Payout: <strong class="text-slate-900">$${vendorPayout}</strong></span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">${b.gearTitle}</h3>
+                <p class="text-xs text-slate-600">
+                  <strong>Window:</strong> Drop-off ${b.checkIn} (by 3:30 PM) &bull; Pick-up ${b.checkOut} (10:30 AM) &bull; <strong>Zone:</strong> ${b.placementZone}
+                </p>
+              </div>
+
+              ${b.status === 'HOST_REVIEW' || b.status === 'PENDING_APPROVAL' ? `
+                <button onclick="switchRole('host')" class="px-3.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition self-start">
+                  Awaiting Host Sign-Off (Switch to Host) &rarr;
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Interactive Checklists Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Step 4: Drop-off Proof-of-Condition -->
+              <div class="bg-white rounded-xl border ${b.status === 'CONFIRMED' ? 'border-indigo-300 ring-2 ring-indigo-500/10' : 'border-slate-200'} p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-bold text-slate-900">Stage 4: Drop-Off Proof-of-Condition (4 Photos)</span>
+                  <span class="text-[11px] font-semibold ${allDropoffDone ? 'text-emerald-600' : 'text-slate-400'}">
+                    ${Object.values(b.dropoffChecks).filter(Boolean).length}/4 Verified
+                  </span>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                  ${renderCheckItem(b.id, 'dropoff', 'placementArea', '1. Placement Area GPS Photo (Matches Host Rule)', b.dropoffChecks.placementArea, b.status !== 'CONFIRMED')}
+                  ${renderCheckItem(b.id, 'dropoff', 'floorProtection', '2. Floor Protection Pad / Neoprene Mat Photo', b.dropoffChecks.floorProtection, b.status !== 'CONFIRMED')}
+                  ${renderCheckItem(b.id, 'dropoff', 'poweredOnTest', '3. Powered-On & Calibration Test Photo', b.dropoffChecks.poweredOnTest, b.status !== 'CONFIRMED')}
+                  ${renderCheckItem(b.id, 'dropoff', 'clearanceVerified', '4. Surrounding Walls & Clearance Photo', b.dropoffChecks.clearanceVerified, b.status !== 'CONFIRMED')}
+                </div>
+
+                ${b.status === 'CONFIRMED' ? `
+                  <button
+                    onclick="completeDropoff('${b.id}')"
+                    ${!allDropoffDone ? 'disabled' : ''}
+                    class="mt-3.5 w-full py-2 px-3 rounded-lg text-xs font-bold transition ${allDropoffDone ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs cursor-pointer' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}"
+                  >
+                    ${allDropoffDone ? 'Submit Drop-Off Photos & Start Rental' : 'Complete All 4 Checks to Activate Rental'}
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Step 5: Check-Out Retrieval & Payout Release -->
+              <div class="bg-white rounded-xl border ${b.status === 'ACTIVE_RENTAL' ? 'border-emerald-300 ring-2 ring-emerald-500/10' : 'border-slate-200'} p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold text-slate-900">Stage 5: Retrieval & 24h Dispute Clearance</span>
+                    <span class="text-[11px] font-semibold ${allPickupDone ? 'text-emerald-600' : 'text-slate-400'}">
+                      ${Object.values(b.pickupChecks).filter(Boolean).length}/2 Verified
+                    </span>
+                  </div>
+
+                  <div class="space-y-2 text-xs">
+                    ${renderCheckItem(b.id, 'pickup', 'gearRetrieved', '1. Equipment Packed & Loaded onto Truck', b.pickupChecks.gearRetrieved, b.status !== 'ACTIVE_RENTAL')}
+                    ${renderCheckItem(b.id, 'pickup', 'surfaceInspected', '2. Post-Removal Floor & Wall Inspection Photo', b.pickupChecks.surfaceInspected, b.status !== 'ACTIVE_RENTAL')}
+                  </div>
+                </div>
+
+                ${b.status === 'ACTIVE_RENTAL' ? `
+                  <button
+                    onclick="completeRetrieval('${b.id}')"
+                    ${!allPickupDone ? 'disabled' : ''}
+                    class="mt-3.5 w-full py-2 px-3 rounded-lg text-xs font-bold transition ${allPickupDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}"
+                  >
+                    ${allPickupDone ? 'Confirm Retrieval & Release Stripe Payout' : 'Complete Retrieval Checks to Close'}
+                  </button>
+                ` : b.status === 'COMPLETED' ? `
+                  <div class="mt-3.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold text-center">
+                    ✓ Rental Completed • $${vendorPayout} Payout Disbursed
+                  </div>
+                ` : `
+                  <div class="mt-3.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 text-center">
+                    Unlocks once rental is active
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCheckItem(bookingId, phase, key, label, checked, disabled) {
+      return `
+        <label class="flex items-center gap-2.5 p-2 rounded-lg border ${checked ? 'bg-emerald-50/60 border-emerald-200 text-slate-900' : 'bg-slate-50 border-slate-200/80 text-slate-700'} ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-slate-100/70'}">
+          <input
+            type="checkbox"
+            ${checked ? 'checked' : ''}
+            ${disabled ? 'disabled' : ''}
+            onchange="toggleVendorCheck('${bookingId}', '${phase}', '${key}')"
+            class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+          />
+          <span class="font-medium">${label}</span>
+        </label>
+      `;
+    }
+
+    function toggleVendorCheck(bookingId, phase, key) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      if (phase === 'dropoff') {
+        booking.dropoffChecks[key] = !booking.dropoffChecks[key];
+      } else {
+        booking.pickupChecks[key] = !booking.pickupChecks[key];
+      }
+      renderVendorPortal();
+    }
+
+    function completeDropoff(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      booking.status = 'ACTIVE_RENTAL';
+      renderAll();
+      showToast(`Drop-off verified for ${booking.id}! Status moved to ACTIVE_RENTAL.`, 'success');
+    }
+
+    function completeRetrieval(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      booking.status = 'COMPLETED';
+      renderAll();
+      showToast(`Retrieval verified! Stripe payout released & 24h dispute window closed.`, 'success');
+    }
+
+    // =========================================================================
+    // HELPERS: STATUS BADGES, TOASTS & RESET
+    // =========================================================================
+    function getStatusBadge(status) {
+      const styles = {
+        PENDING_APPROVAL: 'bg-slate-100 text-slate-700 border-slate-300',
+        HOST_REVIEW: 'bg-amber-100 text-amber-800 border-amber-300',
+        CONFIRMED: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+        ACTIVE_RENTAL: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        COMPLETED: 'bg-slate-900 text-white border-slate-900',
+        DECLINED: 'bg-rose-100 text-rose-800 border-rose-300'
+      };
+      const cls = styles[status] || styles.PENDING_APPROVAL;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide border ${cls}">${status}</span>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 border-emerald-500' : 'bg-slate-900 border-indigo-500';
+      toast.className = `pointer-events-auto animate-slide-in flex items-center gap-3 px-4 py-3 rounded-xl text-white text-xs font-medium shadow-xl border-l-4 ${bg}`;
+      toast.innerHTML = `
+        <span class="flex-1">${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    function resetDemoState() {
+      bookings = JSON.parse(JSON.stringify(INITIAL_BOOKINGS));
+      hostWhitelist = { ...DEFAULT_WHITELIST };
+      renderAll();
+      showToast('Demo bookings & host whitelist reset to initial state.', 'info');
+    }
+
+    // Initialize App on Window Load
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
